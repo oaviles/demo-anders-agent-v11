@@ -67,12 +67,8 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
-      id-token: write
     env:
       AZURE_ENV_NAME: foundry-production
-      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
       AZURE_AI_PROJECT_ENDPOINT: ${{ vars.AZURE_AI_PROJECT_ENDPOINT }}
       AZURE_AI_PROJECT_ID: ${{ vars.AZURE_AI_PROJECT_ID }}
@@ -86,11 +82,11 @@ jobs:
           persist-credentials: false
 
       - name: Check deployment configuration
+        env:
+          AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
         run: |
           $required = @(
-            'AZURE_CLIENT_ID',
-            'AZURE_TENANT_ID',
-            'AZURE_SUBSCRIPTION_ID',
+            'AZURE_CREDENTIALS',
             'AZURE_LOCATION',
             'AZURE_AI_PROJECT_ENDPOINT',
             'AZURE_AI_PROJECT_ID',
@@ -100,7 +96,7 @@ jobs:
             [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($_))
           })
           if ($missing.Count -gt 0) {
-            throw "Configure the foundry-production environment variables: $($missing -join ', ')."
+            throw "Configure the required foundry-production secrets and variables: $($missing -join ', ')."
           }
 
       - name: Set up .NET
@@ -116,16 +112,17 @@ jobs:
       - name: Install Foundry extension
         run: azd extension install microsoft.foundry
 
-      - name: Sign in to Azure with OIDC
+      - name: Sign in to Azure with service principal
         uses: azure/login@v2
         with:
-          client-id: ${{ env.AZURE_CLIENT_ID }}
-          tenant-id: ${{ env.AZURE_TENANT_ID }}
-          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Configure deployment environment
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
+          $account = az account show --output json | ConvertFrom-Json -ErrorAction Stop
+          $env:AZURE_SUBSCRIPTION_ID = $account.id
+          $env:AZURE_TENANT_ID = $account.tenantId
           azd config set auth.useAzCliAuth true
           azd config set defaults.subscription "$env:AZURE_SUBSCRIPTION_ID"
           azd env new "$env:AZURE_ENV_NAME" --no-prompt

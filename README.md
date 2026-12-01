@@ -188,37 +188,45 @@ do not replace an end-to-end test in Copilot Studio.
 1. In GitHub **Settings > Environments**, create `foundry-production`. Restrict
    deployment branches to `main` and configure required reviewers if available
    for your repository. An environment name alone does not enforce approvals.
-2. Create a Microsoft Entra application/service principal or user-assigned managed
-   identity for GitHub Actions. Add a federated identity credential with issuer
-   `https://token.actions.githubusercontent.com`, audience
-   `api://AzureADTokenExchange`, and this exact subject:
-   `repo:oaviles/demo-anders-agent-v11:environment:foundry-production`.
-   Change the repository portion if you fork this project. No client secret is needed.
+2. Create a Microsoft Entra application/service principal for GitHub Actions
+   and create a client secret. No federated identity credential is required.
 3. Assign the deployment identity the **Foundry User** and **Contributor** roles
    on the target Foundry project, as specified by the
    [Foundry code-deployment CI/CD guide](https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/set-up-cicd-hosted-agent?pivots=azd).
    Complete initial provisioning/agent identity setup with the deployment
    permissions described earlier; do not grant subscription-wide access just
    to run this pipeline.
-4. Add the following **environment variables** under `foundry-production`
-   (GitHub **Environment variables**, not client-secret credentials):
+4. Under `foundry-production`, add an **environment secret** named
+   `AZURE_CREDENTIALS` containing valid JSON with these exact property names:
+
+   ```json
+   {
+     "clientSecret": "<service-principal-client-secret-value>",
+     "subscriptionId": "<subscription-guid>",
+     "tenantId": "<tenant-guid>",
+     "clientId": "<application-client-id>"
+   }
+   ```
+
+   Use the client secret **value**, not its secret ID. Paste the complete JSON
+   into GitHub's secret editor; never commit it to the repository. Rotate the
+   secret before it expires and update `AZURE_CREDENTIALS` when rotating.
+5. Add the following **environment variables** under `foundry-production`:
 
 | Variable | Value |
 | --- | --- |
-| `AZURE_CLIENT_ID` | Client ID of the federated deployment identity. |
-| `AZURE_TENANT_ID` | Tenant ID containing the Foundry project. |
-| `AZURE_SUBSCRIPTION_ID` | Target subscription GUID. |
 | `AZURE_LOCATION` | Location of the existing Foundry project. |
 | `AZURE_AI_PROJECT_ENDPOINT` | HTTPS project URL ending in `/api/projects/<project>`. |
 | `AZURE_AI_PROJECT_ID` | Actual ARM resource ID of that project. |
 | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Existing model deployment name used by the agent. |
 
-These are non-secret identifiers/configuration. Do not add a client secret or
-copy an entire local `.azure` environment into GitHub. The workflow uses
-`azure/login` with GitHub OIDC, shares Azure CLI authentication with `azd`, and
-lets the C# configuration tool authenticate through `DefaultAzureCredential`.
-Only the deployment job receives the `id-token: write` permission; pull-request
-validation has no Azure credentials or deployment environment access.
+These variables are non-secret configuration; authentication values come only
+from `AZURE_CREDENTIALS`. Do not copy an entire local `.azure` environment into
+GitHub. The workflow passes the secret to `azure/login`, reads the subscription
+and tenant from the authenticated Azure CLI account, shares Azure CLI
+authentication with `azd`, and lets the C# configuration tool authenticate
+through `DefaultAzureCredential`. It does not request `id-token: write`;
+pull-request validation has no Azure credentials or deployment environment access.
 
 After merging the workflow into `main`, open **Actions > Deploy agent to Microsoft
 Foundry > Run workflow**, select `main`, and approve the environment deployment
