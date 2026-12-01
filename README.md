@@ -225,7 +225,9 @@ from `AZURE_CREDENTIALS`. Do not copy an entire local `.azure` environment into
 GitHub. The workflow passes the secret to `azure/login`, reads the subscription
 and tenant from the authenticated Azure CLI account, shares Azure CLI
 authentication with `azd`, and lets the C# configuration tool authenticate
-through `DefaultAzureCredential`. It does not request `id-token: write`;
+through `DefaultAzureCredential`. It also saves `FOUNDRY_PROJECT_ENDPOINT` in the
+azd environment so the agent's `ai-project` dependency can be validated without
+reprovisioning. It does not request `id-token: write`;
 pull-request validation has no Azure credentials or deployment environment access.
 
 After merging the workflow into `main`, open **Actions > Deploy agent to Microsoft

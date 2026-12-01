@@ -130,6 +130,7 @@ jobs:
           azd env set AZURE_TENANT_ID "$env:AZURE_TENANT_ID"
           azd env set AZURE_LOCATION "$env:AZURE_LOCATION"
           azd env set AZURE_AI_PROJECT_ENDPOINT "$env:AZURE_AI_PROJECT_ENDPOINT"
+          azd env set FOUNDRY_PROJECT_ENDPOINT "$env:FOUNDRY_PROJECT_ENDPOINT"
           azd env set AZURE_AI_PROJECT_ID "$env:AZURE_AI_PROJECT_ID"
           azd env set AZURE_AI_MODEL_DEPLOYMENT_NAME "$env:AZURE_AI_MODEL_DEPLOYMENT_NAME"
 
