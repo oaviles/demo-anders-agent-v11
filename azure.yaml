@@ -16,13 +16,13 @@ services:
         sku:
           name: GlobalStandard
           capacity: 10
-  studio-assistant:
+  anders-a-studio:
     host: azure.ai.agent
     project: src/StudioAgent
     language: csharp
     kind: hosted
-    name: studio-assistant
-    displayName: Studio assistant (.NET)
+    name: anders-a-studio
+    displayName: Anders A Studio
     description: Answers general questions and summarizes user-provided text for Copilot Studio.
     uses:
       - ai-project
