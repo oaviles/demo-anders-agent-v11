@@ -134,16 +134,16 @@ jobs:
           azd env set AZURE_AI_MODEL_DEPLOYMENT_NAME "$env:AZURE_AI_MODEL_DEPLOYMENT_NAME"
 
       - name: Deploy hosted agent
-        run: azd deploy studio-assistant --no-prompt
+        run: azd deploy anders-a-studio --no-prompt
 
       - name: Show deployed agent status
-        run: azd ai agent show studio-assistant --output json --no-prompt
+        run: azd ai agent show anders-a-studio --output json --no-prompt
 
       - name: Enable and verify Activity protocol
-        run: dotnet run --project tools\ConfigureStudio --configuration Release -- studio-assistant
+        run: dotnet run --project tools\ConfigureStudio --configuration Release -- anders-a-studio
 
       - name: Smoke-test Responses protocol
         run: >-
-          azd ai agent invoke studio-assistant
+          azd ai agent invoke anders-a-studio
           "Hello from GitHub Actions. Briefly confirm you can answer questions and summarize supplied text."
           --protocol responses --new-session --timeout 180 --no-prompt
