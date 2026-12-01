@@ -1,5 +1,3 @@
-# demo-anders-agent-v11
-
 ## Objective
 
 This repository is for building and maintaining a Microsoft Foundry agent that can be added to Microsoft Copilot Studio as a connected agent. The agent should provide a focused capability that a Copilot Studio agent can invoke and receive responses from through the Activity protocol.
