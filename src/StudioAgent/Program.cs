@@ -20,7 +20,7 @@ AIAgent agent = new AIProjectClient(settings.ProjectEndpoint, new DefaultAzureCr
             Do not request credentials or secrets. Ask for clarification when necessary.
             Return a self-contained answer suitable for the parent agent to share with the user.
             """,
-        name: "studio-assistant",
+        name: "anders-a-studio",
         description: "Answers general questions and summarizes user-provided text.");
 
 var builder = AgentHost.CreateBuilder(args);

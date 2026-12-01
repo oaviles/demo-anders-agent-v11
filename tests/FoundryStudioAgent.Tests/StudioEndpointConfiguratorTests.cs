@@ -18,7 +18,7 @@ public class StudioEndpointConfiguratorTests
         var calls = 0;
         using var http = new HttpClient(new Handler(async request =>
         {
-            Assert.Equal($"{Endpoint}/agents/studio-assistant?api-version=v1", request.RequestUri!.AbsoluteUri);
+            Assert.Equal($"{Endpoint}/agents/anders-a-studio?api-version=v1", request.RequestUri!.AbsoluteUri);
             Assert.Equal("Bearer", request.Headers.Authorization?.Scheme);
             Assert.Equal("test-token", request.Headers.Authorization?.Parameter);
             if (calls++ == 0)
@@ -39,7 +39,7 @@ public class StudioEndpointConfiguratorTests
             return Json(HttpStatusCode.OK, Enabled);
         }));
 
-        await new StudioEndpointConfigurator(http, new Credential()).EnableAsync(Endpoint + "/", "studio-assistant");
+        await new StudioEndpointConfigurator(http, new Credential()).EnableAsync(Endpoint + "/", "anders-a-studio");
         Assert.Equal(2, calls);
     }
 
@@ -56,7 +56,7 @@ public class StudioEndpointConfiguratorTests
             Task.FromResult(Json(HttpStatusCode.OK, request.Method == HttpMethod.Patch ? "{}" : readback))));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new StudioEndpointConfigurator(http, new Credential()).EnableAsync(Endpoint, "studio-assistant"));
+            new StudioEndpointConfigurator(http, new Credential()).EnableAsync(Endpoint, "anders-a-studio"));
     }
 
     [Theory]
@@ -74,7 +74,7 @@ public class StudioEndpointConfiguratorTests
         }));
 
         var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
-            new StudioEndpointConfigurator(http, new Credential()).EnableAsync(Endpoint, "studio-assistant"));
+            new StudioEndpointConfigurator(http, new Credential()).EnableAsync(Endpoint, "anders-a-studio"));
         Assert.Equal(status, exception.StatusCode);
         Assert.Equal(1, calls);
     }
@@ -86,7 +86,7 @@ public class StudioEndpointConfiguratorTests
             request.Method == HttpMethod.Patch ? HttpStatusCode.OK : HttpStatusCode.Forbidden, "{}"))));
 
         var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
-            new StudioEndpointConfigurator(http, new Credential()).EnableAsync(Endpoint, "studio-assistant"));
+            new StudioEndpointConfigurator(http, new Credential()).EnableAsync(Endpoint, "anders-a-studio"));
         Assert.Equal(HttpStatusCode.Forbidden, exception.StatusCode);
     }
 

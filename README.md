@@ -143,9 +143,9 @@ After provisioning, confirm those endpoint, ARM ID, tenant, and model values wit
 Then:
 
 ```powershell
-azd deploy studio-assistant
+azd deploy anders-a-studio
 azd ai agent show --output json
-azd ai agent invoke studio-assistant "Summarize what you can help with."
+azd ai agent invoke anders-a-studio "Summarize what you can help with."
 ```
 
 Wait for the version to become active before connecting Studio. The hosted
@@ -158,10 +158,10 @@ Set the project endpoint from your deployment output, then run:
 
 ```powershell
 $env:FOUNDRY_PROJECT_ENDPOINT = "https://<account>.services.ai.azure.com/api/projects/<project>"
-dotnet run --project tools\ConfigureStudio -- studio-assistant
+dotnet run --project tools\ConfigureStudio -- anders-a-studio
 ```
 
-The tool sends `PATCH {project-endpoint}/agents/studio-assistant?api-version=v1`
+The tool sends `PATCH {project-endpoint}/agents/anders-a-studio?api-version=v1`
 with `application/merge-patch+json`, enabling `activity` and `responses` under
 `agent_endpoint.protocol_configuration`. It does not enable anonymous access or
 add Teams/Bot Service authorization. Run it again after redeployments if endpoint
@@ -174,13 +174,13 @@ failure; successful configuration is not an end-to-end Studio test.
 2. Under **Connect to an external agent**, select **Microsoft Foundry**.
 3. Create or select a connection using the **Foundry project endpoint** above,
    authenticated with an identity authorized on that project. Select **Next**.
-4. Set **Name** to `Studio assistant`. Suggested **Description**:
+4. Set **Name** to `Anders A Studio`. Suggested **Description**:
    "Answers general knowledge questions and summarizes text provided by the user.
    Use for concise explanations or summaries, not company records or live data."
-5. Set **Agent Id** to the new Foundry agent name **`studio-assistant`** (not a
+5. Set **Agent Id** to the new Foundry agent name **`anders-a-studio`** (not a
    version, ARM resource ID, `asst_...` ID, or project endpoint).
 6. Select **Add Agent**, then test in Studio:
-   "Use Studio assistant to summarize: Our team builds C# agents on Foundry."
+   "Use Anders A Studio to summarize: Our team builds C# agents on Foundry."
    Confirm the trace shows the connected agent was invoked and inspect its answer.
 7. Test a follow-up and verify conversations stay isolated between users before
    publishing the parent agent.
